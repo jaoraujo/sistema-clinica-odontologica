@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import logo from '../assets/lume-logo-claro.svg'
+import logo from '../../assets/lume-logo-claro.svg'
 import Icon from './Icon'
 
 const navigation = [

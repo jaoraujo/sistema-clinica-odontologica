@@ -112,6 +112,28 @@
 .lume-nav-link.active { background: #315781; font-weight: 700; box-shadow: inset 3px 0 #bfd4ee; }
 .lume-content { grid-area: 2 / 2; padding: clamp(20px, 4vw, 36px); }
 
+.lume-content > section {
+  max-width: 1120px;
+  margin-inline: auto;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.lume-content h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 4vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.lume-eyebrow {
+  margin: 0 0 10px;
+  color: var(--lume-blue);
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
 
 @media (max-width: 720px) {
   .lume-layout { grid-template: auto auto 1fr auto / minmax(0, 1fr); }
