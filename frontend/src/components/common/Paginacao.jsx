@@ -6,7 +6,7 @@ export default function Paginacao({ pagina, totalPaginas, totalItens, porPagina,
   const numeros = Array.from({ length: totalPaginas }, (_, i) => i + 1)
 
   return (
-    <nav className="lume-pagination">
+    <nav className="lume-pagination" aria-label="Paginação">
       <p>Mostrando {inicio}–{fim} de {totalItens}</p>
 
       <label className="lume-pagination-size">
@@ -28,8 +28,12 @@ export default function Paginacao({ pagina, totalPaginas, totalItens, porPagina,
 
         {numeros.map((n) => (
           <li key={n}>
-            <button type="button" className="lume-btn lume-btn--sm lume-btn--num"
-              onClick={() => onPagina(n)}>
+            <button
+              type="button"
+              className={`lume-btn lume-btn--sm lume-btn--num${n === pagina ? ' lume-btn--primary' : ''}`}
+              aria-current={n === pagina ? 'page' : undefined}
+              onClick={() => onPagina(n)}
+            >
               {n}
             </button>
           </li>
