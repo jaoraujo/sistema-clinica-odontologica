@@ -1,10 +1,10 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
-import Layout from './components/Layout'
+import Layout from './components/layout/Layout'
 import Auth from './pages/auth/Auth'
 import Dashboard from './pages/dashboard/Dashboard'
 import Usuarios from './pages/usuarios/Usuarios'
 import Pacientes from './pages/pacientes/Pacientes'
-import Consultas from './pages/Consultas/Consultas'
+import Consultas from './pages/consultas/Consultas'
 import { DemoProvider, useDemo } from './contexts/DemoSession'
 
 function DemoRoutes() {
