@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import Dialog from './Dialog'
+import Campo from '../../components/common/Campo'
+import Dialog from '../../components/common/Dialog'
 import { mascararTelefone } from '../../utils/formatters'
 
 const VAZIO = { nome: '', email: '', telefone: '', dataNascimento: '' }
@@ -22,24 +23,6 @@ function validar(campos) {
   return erros
 }
 
-function Campo({ id, label, erro, className = '', ...props }) {
-  return (
-    <div className={`lume-field ${className}`}>
-      <label htmlFor={id}>
-        {label}
-        {!props.readOnly && <span> *</span>}
-      </label>
-      <input
-        id={id}
-        name={id}
-        className="lume-input"
-        {...props}
-      />
-      {erro && <p id={`${id}-erro`} className="lume-field-error">{erro}</p>}
-    </div>
-  )
-}
-
 export default function FormPaciente({ mode, paciente, onClose, onCancel, onEdit, onDelete, onSave }) {
   const [campos, setCampos] = useState(paciente ?? VAZIO)
   const [erros, setErros] = useState({})
@@ -58,7 +41,13 @@ export default function FormPaciente({ mode, paciente, onClose, onCancel, onEdit
     event.preventDefault()
     const novosErros = validar(campos)
     setErros(novosErros)
-    if (Object.keys(novosErros).length === 0) onSave()
+    if (Object.keys(novosErros).length === 0) {
+      onSave({
+        ...campos,
+        nome: campos.nome.trim(),
+        email: campos.email.trim(),
+      })
+    }
   }
 
   return (
@@ -69,7 +58,7 @@ export default function FormPaciente({ mode, paciente, onClose, onCancel, onEdit
             <h2 id="paciente-dialog-title">{titulo}</h2>
             <p id="paciente-dialog-desc">{subtitulo}</p>
           </div>
-          <button type="button" className="lume-dialog-close" onClick={onClose}>X</button>
+          <button type="button" className="lume-dialog-close" onClick={onClose} aria-label="Fechar">X</button>
         </header>
 
         <div className="lume-dialog-body">

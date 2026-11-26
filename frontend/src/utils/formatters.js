@@ -8,6 +8,13 @@ export function formatarData(iso) {
   return `${dia}/${mes}/${ano}`
 }
 
+export function formatarDataHora(iso) {
+  if (!iso) return '—'
+  const [data, hora] = iso.split('T')
+  if (!hora) return formatarData(data)
+  return `${formatarData(data)} às ${hora.slice(0, 5)}`
+}
+
 export function calcularIdade(iso) {
   const [ano, mes, dia] = iso.split('-').map(Number)
   const hoje = new Date()
@@ -26,4 +33,3 @@ export function mascararTelefone(valor) {
   if (n.length <= 10) return `(${n.slice(0, 2)}) ${n.slice(2, 6)}-${n.slice(6)}`
   return `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}`
 }
-

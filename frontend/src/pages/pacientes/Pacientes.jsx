@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
-import Confirmacao from '../../components/pacientes/Confirmacao'
-import FormPaciente from '../../components/pacientes/FormPaciente'
-import Paginacao from '../../components/pacientes/Paginacao'
+import { useMemo, useState } from 'react'
+import BarraFiltros from '../../components/common/BarraFiltros'
+import Confirmacao from '../../components/common/Confirmacao'
+import Paginacao from '../../components/common/Paginacao'
+import Toast from '../../components/common/Toast'
 import { calcularIdade, formatarData, normalizar } from '../../utils/formatters'
-import '../preview.css'
-import './pacientes.css'
+import '../../styles/crud.css'
+import FormPaciente from './FormPaciente'
 
-// Dados fictícios
-const PACIENTES = [
+const PACIENTES_INICIAIS = [
   { _id: '1', nome: 'Ana Beatriz Souza', email: 'ana.souza@email.com', telefone: '(83) 99812-3456', dataNascimento: '1992-04-18' },
   { _id: '2', nome: 'Bruno Carvalho Lima', email: 'bruno.lima@email.com', telefone: '(83) 98745-1020', dataNascimento: '1985-11-02' },
   { _id: '3', nome: 'Camila Ferreira Alves', email: 'camila.alves@email.com', telefone: '(83) 99634-7788', dataNascimento: '2001-07-25' },
@@ -34,30 +34,24 @@ const ORDENACOES = {
 }
 
 export default function Pacientes() {
+  const [pacientes, setPacientes] = useState(PACIENTES_INICIAIS)
   const [busca, setBusca] = useState('')
   const [faixa, setFaixa] = useState('todas')
   const [ordem, setOrdem] = useState('nome-asc')
   const [porPagina, setPorPagina] = useState(5)
   const [pagina, setPagina] = useState(1)
-  const [dialogo, setDialogo] = useState(null) // null = fechado | { mode: 'create' | 'view' | 'edit', paciente }
+  const [dialogo, setDialogo] = useState(null)
   const [paraExcluir, setParaExcluir] = useState(null)
-  const [aviso, setAviso] = useState(null) // notificação
-
-  // Comportamento da notificação
-  useEffect(() => {
-    if (!aviso) return
-    const timer = setTimeout(() => setAviso(null), 4000)
-    return () => clearTimeout(timer)
-  }, [aviso])
+  const [aviso, setAviso] = useState(null)
 
   const filtrados = useMemo(() => {
     const termo = normalizar(busca.trim())
     const faixaAtual = FAIXAS.find((f) => f.value === faixa)
-    return PACIENTES
+    return pacientes
       .filter((p) => !termo || normalizar(`${p.nome} ${p.email} ${p.telefone}`).includes(termo))
       .filter((p) => faixaAtual.test(calcularIdade(p.dataNascimento)))
       .sort(ORDENACOES[ordem].fn)
-  }, [busca, faixa, ordem])
+  }, [pacientes, busca, faixa, ordem])
 
   const totalPaginas = Math.max(1, Math.ceil(filtrados.length / porPagina))
   const paginaAtual = Math.min(pagina, totalPaginas)
@@ -76,23 +70,30 @@ export default function Pacientes() {
     setPagina(1)
   }
 
-  function salvar() {
-    setAviso(dialogo.mode === 'create' ? 'Paciente cadastrado com sucesso.' : 'Alterações salvas com sucesso.')
+  function salvar(dados) {
+    if (dialogo.mode === 'create') {
+      setPacientes((atual) => [...atual, { ...dados, _id: String(Date.now()) }])
+      setAviso('Paciente cadastrado com sucesso.')
+    } else {
+      setPacientes((atual) => atual.map((p) => (p._id === dados._id ? dados : p)))
+      setAviso('Alterações salvas com sucesso.')
+    }
     setDialogo(null)
   }
 
   function excluir() {
+    setPacientes((atual) => atual.filter((p) => p._id !== paraExcluir._id))
     setAviso('Paciente excluído com sucesso.')
     setParaExcluir(null)
     setDialogo(null)
   }
 
   return (
-    <section>
+    <section aria-labelledby="page-title">
       <div className="lume-page-heading">
         <div>
           <h1 id="page-title">Pacientes</h1>
-          <p className="pacientes-subtitle">Consulte, cadastre e atualize os pacientes da clínica.</p>
+          <p className="crud-subtitle">Consulte, cadastre e atualize os pacientes da clínica.</p>
         </div>
         <button type="button" className="lume-btn lume-btn--primary"
           onClick={() => setDialogo({ mode: 'create', paciente: null })}>
@@ -100,19 +101,21 @@ export default function Pacientes() {
         </button>
       </div>
 
-      <div className="pacientes-toolbar">
-        <div className="pacientes-field pacientes-search">
-          <label htmlFor="busca">Buscar paciente</label>
-          <input id="busca" type="search" className="lume-input" value={busca}
-            placeholder="Nome, e-mail ou telefone" onChange={alterar(setBusca)} />
-        </div>
-        <div className="pacientes-field">
+      <BarraFiltros
+        buscaLabel="Buscar paciente"
+        buscaPlaceholder="Nome, e-mail ou telefone"
+        busca={busca}
+        onBusca={(valor) => { setBusca(valor); setPagina(1) }}
+        filtrosAtivos={filtrosAtivos}
+        onLimpar={limparFiltros}
+      >
+        <div className="crud-field">
           <label htmlFor="faixa">Faixa etária</label>
           <select id="faixa" className="lume-input" value={faixa} onChange={alterar(setFaixa)}>
             {FAIXAS.map((f) => <option key={f.value} value={f.value}>{f.label}</option>)}
           </select>
         </div>
-        <div className="pacientes-field">
+        <div className="crud-field">
           <label htmlFor="ordem">Ordenar por</label>
           <select id="ordem" className="lume-input" value={ordem} onChange={alterar(setOrdem)}>
             {Object.entries(ORDENACOES).map(([valor, { label }]) => (
@@ -120,28 +123,23 @@ export default function Pacientes() {
             ))}
           </select>
         </div>
-        {filtrosAtivos && (
-          <button type="button" className="lume-btn pacientes-clear" onClick={limparFiltros}>
-            Limpar filtros
-          </button>
-        )}
-      </div>
+      </BarraFiltros>
 
-      <div className="pacientes-table-wrap" tabIndex={0}>
-        <table className="pacientes-table">
+      <div className="crud-table-wrap" tabIndex={0}>
+        <table className="crud-table">
           <thead>
             <tr>
               <th scope="col">Nome</th>
               <th scope="col">E-mail</th>
               <th scope="col">Telefone</th>
               <th scope="col">Nascimento</th>
-              <th scope="col" className="pacientes-col-acoes">Ações</th>
+              <th scope="col" className="crud-col-acoes">Ações</th>
             </tr>
           </thead>
           <tbody>
             {visiveis.length === 0 ? (
               <tr>
-                <td colSpan={5} className="pacientes-vazio">Nenhum paciente encontrado.</td>
+                <td colSpan={5} className="crud-vazio">Nenhum paciente encontrado.</td>
               </tr>
             ) : (
               visiveis.map((p) => (
@@ -150,7 +148,7 @@ export default function Pacientes() {
                   <td>{p.email}</td>
                   <td>{p.telefone}</td>
                   <td>{formatarData(p.dataNascimento)}</td>
-                  <td className="pacientes-col-acoes">
+                  <td className="crud-col-acoes">
                     <button type="button" className="lume-btn lume-btn--sm"
                       onClick={() => setDialogo({ mode: 'view', paciente: p })}>
                       Exibir
@@ -163,9 +161,14 @@ export default function Pacientes() {
         </table>
       </div>
 
-      <Paginacao pagina={paginaAtual} totalPaginas={totalPaginas} totalItens={filtrados.length}
-        porPagina={porPagina} onPagina={setPagina}
-        onPorPagina={(n) => { setPorPagina(n); setPagina(1) }} />
+      <Paginacao
+        pagina={paginaAtual}
+        totalPaginas={totalPaginas}
+        totalItens={filtrados.length}
+        porPagina={porPagina}
+        onPagina={setPagina}
+        onPorPagina={(n) => { setPorPagina(n); setPagina(1) }}
+      />
 
       {dialogo && (
         <FormPaciente
@@ -192,9 +195,7 @@ export default function Pacientes() {
         />
       )}
 
-      <div className="lume-toast-area">
-        {aviso && <div className="lume-toast">{aviso}</div>}
-      </div>
+      <Toast message={aviso} onClose={() => setAviso(null)} />
     </section>
   )
 }
