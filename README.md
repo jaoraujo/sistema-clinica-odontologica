@@ -29,14 +29,25 @@ O sistema contará com autenticação, controle de acesso, cadastro de pacientes
 
 ## Integrantes e responsabilidades
 
-| Integrante | Responsabilidade no Backend |
+### Backend
+
+| Integrante | Responsabilidade |
 |---|---|
 | Thallyta | Estrutura geral, organização dos módulos e integração entre as funcionalidades |
-| João Araújo | Autenticação, cadastro de usuários, gerenciamento de usuários, controle de acesso e Dashboard |
+| João Araújo | Autenticação, cadastro de usuários, gerenciamento de usuários, controle de acesso e integração dos dados do Dashboard |
 | Débora | Gerenciamento de pacientes: cadastro, consulta, edição, exclusão, filtros e validações |
 | Emmeline | Gerenciamento de consultas: agendamentos, cadastro, consulta, edição, cancelamento e filtros |
 
-As responsabilidades incluem o desenvolvimento das rotas, controllers, models, regras de negócio, validações e integração com o banco de dados MongoDB, conforme a funcionalidade de cada integrante.
+### Frontend
+
+| Integrante | Responsabilidade |
+|---|---|
+| Thallyta | Layout geral, navegação, Header, Sidebar, menus e organização dos componentes compartilhados |
+| João Araújo | Autenticação, Login, Cadastro, Dashboard e gerenciamento de usuários |
+| Débora | Gerenciamento de pacientes, listagem, filtros, formulários de cadastro e edição |
+| Emmeline | Gerenciamento de consultas, agendamentos, listagem e formulários |
+
+As responsabilidades incluem desenvolvimento, organização do código, validações, estilização, responsividade, testes e integração entre as funcionalidades, conforme cada módulo.
 
 ## Organização do projeto
 
