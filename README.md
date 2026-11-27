@@ -16,46 +16,55 @@ O sistema contará com autenticação, controle de acesso, cadastro de pacientes
 - MongoDB Atlas
 - Mongoose
 
-**Frontend (fase posterior)**
+**Frontend**
 - React
+- JavaScript
+- React Router
+- CSS
 
 **Ferramentas**
 - Git e GitHub
 - Swagger/OpenAPI
+- Visual Studio Code
 
 ## Integrantes e responsabilidades
 
-| Integrante | Responsabilidade na Fase 1 |
+| Integrante | Responsabilidade no Backend |
 |---|---|
-| Débora | Autenticação, usuários e controle de acesso |
-| Thallyta | Gerenciamento de pacientes |
-| Emmeline | Gerenciamento de consultas |
-| João Araújo | Estrutura, MongoDB, integração, testes e Swagger |
+| Thallyta | Estrutura geral, organização dos módulos e integração entre as funcionalidades |
+| João Araújo | Autenticação, cadastro de usuários, gerenciamento de usuários, controle de acesso e Dashboard |
+| Débora | Gerenciamento de pacientes: cadastro, consulta, edição, exclusão, filtros e validações |
+| Emmeline | Gerenciamento de consultas: agendamentos, cadastro, consulta, edição, cancelamento e filtros |
+
+As responsabilidades incluem o desenvolvimento das rotas, controllers, models, regras de negócio, validações e integração com o banco de dados MongoDB, conforme a funcionalidade de cada integrante.
 
 ## Organização do projeto
 
-A primeira fase está dedicada ao desenvolvimento do backend, utilizando Node.js, Express e MongoDB.
+O projeto está dividido em Backend e Frontend.
 
-A estrutura inicial, o servidor Express e a conexão com o MongoDB Atlas já foram configurados.
+O Backend é desenvolvido utilizando Node.js, Express e MongoDB, sendo responsável pelas regras de negócio, persistência de dados, autenticação, validações e gerenciamento das informações.
 
-O frontend será desenvolvido posteriormente com React.
+O Frontend é desenvolvido utilizando React, sendo responsável pelas interfaces, navegação, formulários, listagens e interação do usuário com o sistema.
 
 ## Como executar
 
-As instruções de instalação, configuração das variáveis de ambiente e execução do servidor estão disponíveis no [README do backend](backend/README.md).
+As instruções de instalação, configuração das variáveis de ambiente e execução do backend estão disponíveis no [README do backend](backend/README.md).
+
+As instruções de instalação e execução do frontend estão disponíveis no [README do frontend](frontend/README.md).
 
 ## Organização das branches
 
 - `main` — versão principal do projeto.
-- `feature/autenticacao` — Débora.
-- `feature/pacientes` — Thallyta.
-- `feature/consultas` — Emmeline.
-- `feature/infraestrutura` — João Araújo.
+- `feature/autenticacao` — autenticação e usuários.
+- `feature/pacientes` — gerenciamento de pacientes.
+- `feature/consultas` — gerenciamento de consultas.
+- `feature/infraestrutura` — infraestrutura, integração e documentação.
+- `feature/frontend-joao` — desenvolvimento do frontend de autenticação, dashboard e usuários.
 
-Cada integrante deverá desenvolver sua funcionalidade na branch correspondente e utilizar Pull Requests para integrar as alterações à `main`.
+Cada integrante deverá desenvolver suas funcionalidades na branch correspondente e utilizar Pull Requests para integrar as alterações à `main`.
 
 ## Status do projeto
 
-**Fase 1 — Backend em desenvolvimento.**
+**Frontend e Backend — Em desenvolvimento.**
 
-A infraestrutura inicial está preparada. As funcionalidades de autenticação, pacientes, consultas e a documentação Swagger ainda serão implementadas.
+O frontend está sendo desenvolvido com React, enquanto o backend utiliza Node.js, Express e MongoDB. As duas partes serão integradas para permitir o funcionamento completo do sistema.
