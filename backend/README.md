@@ -6,7 +6,7 @@ Backend do Sistema Clínica Odontológica, desenvolvido como atividade acadêmic
 
 O sistema tem como objetivo gerenciar pacientes, consultas e usuários de uma clínica odontológica, oferecendo uma API REST para comunicação com o frontend.
 
-**Fase 1:** desenvolvimento do backend.
+O backend será responsável pelo processamento das requisições, regras de negócio, validação dos dados, autenticação, autorização e armazenamento das informações.
 
 ## 2. Tecnologias utilizadas
 
@@ -15,6 +15,7 @@ O sistema tem como objetivo gerenciar pacientes, consultas e usuários de uma cl
 - MongoDB Atlas — banco de dados em nuvem.
 - Mongoose — biblioteca para integração com MongoDB.
 - dotenv — gerenciamento de variáveis de ambiente.
+- Swagger/OpenAPI — documentação da API.
 - Git e GitHub — versionamento e colaboração.
 
 ## 3. Pré-requisitos
@@ -55,7 +56,7 @@ Variáveis necessárias:
 
 - `PORT` — porta do servidor, por padrão 3000.
 - `MONGODB_URI` — string de conexão com o MongoDB Atlas.
-- `JWT_SECRET` — chave secreta utilizada na autenticação JWT, quando implementada.
+- `JWT_SECRET` — chave secreta utilizada na autenticação JWT.
 
 **Atenção:** o arquivo `.env` contém informações privadas e não deve ser enviado ao GitHub.
 
@@ -86,7 +87,11 @@ O servidor será iniciado em:
 
 `http://localhost:3000`
 
-**Observação:** a API ainda está em desenvolvimento. Nem todas as rotas e funcionalidades estão disponíveis.
+A documentação Swagger poderá ser acessada por:
+
+`http://localhost:3000/docs`
+
+**Observação:** o backend está em desenvolvimento. Nem todas as rotas e funcionalidades estão disponíveis.
 
 ## 7. Estrutura do backend
 
@@ -121,12 +126,14 @@ backend/
 
 ## 8. Divisão de responsabilidades
 
-| Integrante | Responsabilidade |
+| Integrante | Responsabilidade no Backend |
 |---|---|
-| Débora | Autenticação, usuários e controle de acesso |
-| Thallyta | Gerenciamento de pacientes |
-| Emmeline | Gerenciamento de consultas |
-| João Araújo | Estrutura, MongoDB, integração, testes e Swagger |
+| Thallyta | Estrutura geral, organização dos módulos e integração entre as funcionalidades |
+| João Araújo | Autenticação, cadastro de usuários, gerenciamento de usuários, controle de acesso e integração dos dados do Dashboard |
+| Débora | Gerenciamento de pacientes: cadastro, consulta, edição, exclusão, filtros e validações |
+| Emmeline | Gerenciamento de consultas: agendamentos, cadastro, consulta, edição, cancelamento e filtros |
+
+As responsabilidades incluem o desenvolvimento das rotas, controllers, models, regras de negócio, validações e integração com o banco de dados MongoDB, conforme a funcionalidade de cada integrante.
 
 ## 9. Organização do desenvolvimento
 
@@ -135,13 +142,13 @@ Cada integrante deverá desenvolver suas funcionalidades em uma branch própria,
 Fluxo recomendado:
 
 1. Atualizar o repositório local.
-2. Criar uma branch para a funcionalidade.
+2. Criar ou utilizar a branch correspondente à funcionalidade.
 3. Desenvolver e testar as alterações.
 4. Realizar commits com mensagens descritivas.
 5. Enviar a branch ao GitHub.
 6. Abrir um Pull Request para revisão e integração.
 
-As funcionalidades devem seguir a estrutura de pastas existente, mantendo o código organizado.
+As funcionalidades devem seguir a estrutura de pastas existente, mantendo o código organizado e facilitando a integração entre os módulos.
 
 ## 10. Requisitos do projeto
 
@@ -152,4 +159,8 @@ As funcionalidades devem seguir a estrutura de pastas existente, mantendo o cód
 - Documentação da API com Swagger/OpenAPI, acessível em `/docs`.
 - Versionamento Git com participação de todos os integrantes.
 
-**Status:** estrutura inicial do backend configurada. Funcionalidades, testes e documentação da API ainda serão desenvolvidos.
+## 11. Status do projeto
+
+**Backend — Em desenvolvimento.**
+
+A estrutura inicial do backend, o servidor Express, a conexão com o MongoDB Atlas e a documentação Swagger estão sendo configurados. As funcionalidades de autenticação, gerenciamento de usuários, pacientes e consultas serão desenvolvidas e integradas ao frontend React ao longo do projeto.
