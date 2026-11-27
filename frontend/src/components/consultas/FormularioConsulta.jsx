@@ -67,7 +67,6 @@ function FormularioConsulta({
                 >
                     <option value="agendada">Agendada</option>
                     <option value="concluida">Concluída</option>
-                    <option value="cancelada">Cancelada</option>
                 </select>
             </div>
 

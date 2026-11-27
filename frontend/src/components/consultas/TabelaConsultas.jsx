@@ -20,24 +20,46 @@ function TabelaConsultas({
 
                 <tbody>
                 {consultasPaginadas.map((consulta) => (
-                    <tr key={consulta.id}>
+                    <tr key={consulta._id}>
                         <td>
-                            {pacientes.find(
-                                (paciente) => paciente._id === consulta.pacienteId
-                            )?.nome || "Paciente não encontrado"}
+                            {consulta.pacienteNome ||
+                                pacientes.find(
+                                    (paciente) =>
+                                        paciente._id === consulta.pacienteId
+                                )?.nome ||
+                                "Paciente não encontrado"}
                         </td>
 
-                        <td>{consulta.dataHora}</td>
+                        <td>
+                            {new Date(consulta.dataHora).toLocaleString(
+                                "pt-BR",
+                                {
+                                    dateStyle: "short",
+                                    timeStyle: "short"
+                                }
+                            )}
+                        </td>
+
                         <td>{consulta.status}</td>
-                        <td>{consulta.observacao}</td>
+
+                        <td>{consulta.observacao || "—"}</td>
 
                         <td className="consultas-col-acoes">
-                            <button onClick={() => setConsultaEmEdicao(consulta)}>
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setConsultaEmEdicao(consulta)
+                                }
+                                disabled={consulta.status === "cancelada"}
+                            >
                                 Editar
                             </button>
 
                             <button
-                                onClick={() => cancelarConsulta(consulta.id)}
+                                type="button"
+                                onClick={() =>
+                                    cancelarConsulta(consulta._id)
+                                }
                                 disabled={consulta.status === "cancelada"}
                             >
                                 Cancelar
