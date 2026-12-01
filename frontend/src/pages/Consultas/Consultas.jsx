@@ -63,7 +63,7 @@ export default function Consultas() {
                 listarConsultas(),
                 listarPacientes({
                     pagina: 1,
-                    porPagina: 1000,
+                    porPagina: 100,
                     ordem: 'nome-asc',
                 }),
             ])
