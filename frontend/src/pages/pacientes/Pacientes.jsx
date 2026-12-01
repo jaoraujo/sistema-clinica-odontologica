@@ -1,61 +1,81 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import BarraFiltros from '../../components/common/BarraFiltros'
 import Confirmacao from '../../components/common/Confirmacao'
 import Paginacao from '../../components/common/Paginacao'
 import Toast from '../../components/common/Toast'
-import { calcularIdade, formatarData, normalizar } from '../../utils/formatters'
+import {
+  atualizarPaciente,
+  criarPaciente,
+  excluirPaciente,
+  listarPacientes,
+} from '../../services/pacientesService'
+import { formatarData } from '../../utils/formatters'
 import '../../styles/crud.css'
 import FormPaciente from './FormPaciente'
 
-const PACIENTES_INICIAIS = [
-  { _id: '1', nome: 'Ana Beatriz Souza', email: 'ana.souza@email.com', telefone: '(83) 99812-3456', dataNascimento: '1992-04-18' },
-  { _id: '2', nome: 'Bruno Carvalho Lima', email: 'bruno.lima@email.com', telefone: '(83) 98745-1020', dataNascimento: '1985-11-02' },
-  { _id: '3', nome: 'Camila Ferreira Alves', email: 'camila.alves@email.com', telefone: '(83) 99634-7788', dataNascimento: '2001-07-25' },
-  { _id: '4', nome: 'Eduarda Martins', email: 'eduarda.martins@email.com', telefone: '(83) 99120-3344', dataNascimento: '2012-09-14' },
-  { _id: '5', nome: 'Fábio Henrique Gomes', email: 'fabio.gomes@email.com', telefone: '(83) 98876-9012', dataNascimento: '1964-06-08' },
-  { _id: '6', nome: 'Gabriela Nunes Barbosa', email: 'gabriela.barbosa@email.com', telefone: '(83) 99555-2181', dataNascimento: '1995-12-21' },
-  { _id: '7', nome: 'Karina Duarte Melo', email: 'karina.melo@email.com', telefone: '(83) 98190-4467', dataNascimento: '1971-10-13' },
-  { _id: '8', nome: 'Natália Correia Santos', email: 'natalia.santos@email.com', telefone: '(83) 99066-8854', dataNascimento: '1958-09-29' },
-]
-
 const FAIXAS = [
-  { value: 'todas', label: 'Todas as idades', test: () => true },
-  { value: '0-17', label: 'Até 17 anos', test: (i) => i <= 17 },
-  { value: '18-39', label: '18 a 39 anos', test: (i) => i >= 18 && i <= 39 },
-  { value: '40-59', label: '40 a 59 anos', test: (i) => i >= 40 && i <= 59 },
-  { value: '60+', label: '60 anos ou mais', test: (i) => i >= 60 },
+  { value: 'todas', label: 'Todas as idades' },
+  { value: '0-17', label: 'Até 17 anos' },
+  { value: '18-39', label: '18 a 39 anos' },
+  { value: '40-59', label: '40 a 59 anos' },
+  { value: '60+', label: '60 anos ou mais' },
 ]
 
 const ORDENACOES = {
-  'nome-asc': { label: 'Nome (A–Z)', fn: (a, b) => a.nome.localeCompare(b.nome, 'pt-BR') },
-  'nome-desc': { label: 'Nome (Z–A)', fn: (a, b) => b.nome.localeCompare(a.nome, 'pt-BR') },
-  'nasc-desc': { label: 'Mais jovens primeiro', fn: (a, b) => b.dataNascimento.localeCompare(a.dataNascimento) },
-  'nasc-asc': { label: 'Mais velhos primeiro', fn: (a, b) => a.dataNascimento.localeCompare(b.dataNascimento) },
+  'nome-asc': 'Nome (A–Z)',
+  'nome-desc': 'Nome (Z–A)',
+  'nasc-desc': 'Mais jovens primeiro',
+  'nasc-asc': 'Mais velhos primeiro',
 }
 
 export default function Pacientes() {
-  const [pacientes, setPacientes] = useState(PACIENTES_INICIAIS)
+  const [pacientes, setPacientes] = useState([])
+  const [paginacao, setPaginacao] = useState({ pagina: 1, porPagina: 5, totalItens: 0, totalPaginas: 1 })
   const [busca, setBusca] = useState('')
   const [faixa, setFaixa] = useState('todas')
   const [ordem, setOrdem] = useState('nome-asc')
   const [porPagina, setPorPagina] = useState(5)
   const [pagina, setPagina] = useState(1)
+  const [recarregar, setRecarregar] = useState(0)
+  const [carregando, setCarregando] = useState(true)
+  const [erroConexao, setErroConexao] = useState(null)
+  const [salvando, setSalvando] = useState(false)
+  const [errosServidor, setErrosServidor] = useState({})
   const [dialogo, setDialogo] = useState(null)
   const [paraExcluir, setParaExcluir] = useState(null)
   const [aviso, setAviso] = useState(null)
 
-  const filtrados = useMemo(() => {
-    const termo = normalizar(busca.trim())
-    const faixaAtual = FAIXAS.find((f) => f.value === faixa)
-    return pacientes
-      .filter((p) => !termo || normalizar(`${p.nome} ${p.email} ${p.telefone}`).includes(termo))
-      .filter((p) => faixaAtual.test(calcularIdade(p.dataNascimento)))
-      .sort(ORDENACOES[ordem].fn)
-  }, [pacientes, busca, faixa, ordem])
+  useEffect(() => {
+    let ativo = true
+    const timer = setTimeout(async () => {
+      setCarregando(true)
+      setErroConexao(null)
+      try {
+        const resposta = await listarPacientes({
+          busca: busca.trim(),
+          faixa,
+          ordem,
+          pagina,
+          porPagina,
+        })
+        if (!ativo) return
+        setPacientes(resposta.dados || [])
+        setPaginacao(resposta.paginacao || { pagina, porPagina, totalItens: 0, totalPaginas: 1 })
+      } catch (erro) {
+        if (!ativo) return
+        setPacientes([])
+        setErroConexao(erro.message || 'Erro ao carregar pacientes.')
+      } finally {
+        if (ativo) setCarregando(false)
+      }
+    }, busca ? 250 : 0)
 
-  const totalPaginas = Math.max(1, Math.ceil(filtrados.length / porPagina))
-  const paginaAtual = Math.min(pagina, totalPaginas)
-  const visiveis = filtrados.slice((paginaAtual - 1) * porPagina, paginaAtual * porPagina)
+    return () => {
+      ativo = false
+      clearTimeout(timer)
+    }
+  }, [busca, faixa, ordem, pagina, porPagina, recarregar])
+
   const filtrosAtivos = busca !== '' || faixa !== 'todas' || ordem !== 'nome-asc'
 
   const alterar = (setter) => (event) => {
@@ -70,22 +90,55 @@ export default function Pacientes() {
     setPagina(1)
   }
 
-  function salvar(dados) {
-    if (dialogo.mode === 'create') {
-      setPacientes((atual) => [...atual, { ...dados, _id: String(Date.now()) }])
-      setAviso('Paciente cadastrado com sucesso.')
-    } else {
-      setPacientes((atual) => atual.map((p) => (p._id === dados._id ? dados : p)))
-      setAviso('Alterações salvas com sucesso.')
-    }
-    setDialogo(null)
+  function abrirDialogo(novoDialogo) {
+    setErrosServidor({})
+    setDialogo(novoDialogo)
   }
 
-  function excluir() {
-    setPacientes((atual) => atual.filter((p) => p._id !== paraExcluir._id))
-    setAviso('Paciente excluído com sucesso.')
-    setParaExcluir(null)
-    setDialogo(null)
+  async function salvar(dados) {
+    setSalvando(true)
+    setErrosServidor({})
+    try {
+      const payload = {
+        nome: dados.nome,
+        cpf: dados.cpf,
+        email: dados.email,
+        telefone: dados.telefone,
+        dataNascimento: dados.dataNascimento,
+      }
+      if (dialogo.mode === 'create') {
+        await criarPaciente(payload)
+        setAviso('Paciente cadastrado com sucesso.')
+      } else {
+        await atualizarPaciente(dados._id, payload)
+        setAviso('Alterações salvas com sucesso.')
+      }
+      setDialogo(null)
+      setRecarregar((n) => n + 1)
+    } catch (erro) {
+      if (erro.erros && Object.keys(erro.erros).length > 0) {
+        setErrosServidor(erro.erros)
+      } else {
+        setAviso(erro.message || 'Não foi possível salvar o paciente.')
+      }
+    } finally {
+      setSalvando(false)
+    }
+  }
+
+  async function excluir() {
+    setSalvando(true)
+    try {
+      await excluirPaciente(paraExcluir._id)
+      setAviso('Paciente excluído com sucesso.')
+      setParaExcluir(null)
+      setDialogo(null)
+      setRecarregar((n) => n + 1)
+    } catch (erro) {
+      setAviso(erro.message || 'Não foi possível excluir o paciente.')
+    } finally {
+      setSalvando(false)
+    }
   }
 
   return (
@@ -96,14 +149,14 @@ export default function Pacientes() {
           <p className="crud-subtitle">Consulte, cadastre e atualize os pacientes da clínica.</p>
         </div>
         <button type="button" className="lume-btn lume-btn--primary"
-          onClick={() => setDialogo({ mode: 'create', paciente: null })}>
+          onClick={() => abrirDialogo({ mode: 'create', paciente: null })}>
           Novo paciente
         </button>
       </div>
 
       <BarraFiltros
         buscaLabel="Buscar paciente"
-        buscaPlaceholder="Nome, e-mail ou telefone"
+        buscaPlaceholder="Nome, CPF, e-mail ou telefone"
         busca={busca}
         onBusca={(valor) => { setBusca(valor); setPagina(1) }}
         filtrosAtivos={filtrosAtivos}
@@ -118,7 +171,7 @@ export default function Pacientes() {
         <div className="crud-field">
           <label htmlFor="ordem">Ordenar por</label>
           <select id="ordem" className="lume-input" value={ordem} onChange={alterar(setOrdem)}>
-            {Object.entries(ORDENACOES).map(([valor, { label }]) => (
+            {Object.entries(ORDENACOES).map(([valor, label]) => (
               <option key={valor} value={valor}>{label}</option>
             ))}
           </select>
@@ -130,6 +183,7 @@ export default function Pacientes() {
           <thead>
             <tr>
               <th scope="col">Nome</th>
+              <th scope="col">CPF</th>
               <th scope="col">E-mail</th>
               <th scope="col">Telefone</th>
               <th scope="col">Nascimento</th>
@@ -137,20 +191,34 @@ export default function Pacientes() {
             </tr>
           </thead>
           <tbody>
-            {visiveis.length === 0 ? (
+            {carregando ? (
               <tr>
-                <td colSpan={5} className="crud-vazio">Nenhum paciente encontrado.</td>
+                <td colSpan={6} className="crud-vazio">Carregando pacientes...</td>
+              </tr>
+            ) : erroConexao ? (
+              <tr>
+                <td colSpan={6} className="crud-vazio">
+                  {erroConexao}{' '}
+                  <button type="button" className="lume-btn lume-btn--sm" onClick={() => setRecarregar((n) => n + 1)}>
+                    Tentar novamente
+                  </button>
+                </td>
+              </tr>
+            ) : pacientes.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="crud-vazio">Nenhum paciente encontrado.</td>
               </tr>
             ) : (
-              visiveis.map((p) => (
+              pacientes.map((p) => (
                 <tr key={p._id}>
                   <td>{p.nome}</td>
+                  <td>{p.cpf}</td>
                   <td>{p.email}</td>
                   <td>{p.telefone}</td>
                   <td>{formatarData(p.dataNascimento)}</td>
                   <td className="crud-col-acoes">
                     <button type="button" className="lume-btn lume-btn--sm"
-                      onClick={() => setDialogo({ mode: 'view', paciente: p })}>
+                      onClick={() => abrirDialogo({ mode: 'view', paciente: p })}>
                       Exibir
                     </button>
                   </td>
@@ -162,9 +230,9 @@ export default function Pacientes() {
       </div>
 
       <Paginacao
-        pagina={paginaAtual}
-        totalPaginas={totalPaginas}
-        totalItens={filtrados.length}
+        pagina={paginacao.pagina}
+        totalPaginas={paginacao.totalPaginas}
+        totalItens={paginacao.totalItens}
         porPagina={porPagina}
         onPagina={setPagina}
         onPorPagina={(n) => { setPorPagina(n); setPagina(1) }}
@@ -175,13 +243,15 @@ export default function Pacientes() {
           key={`${dialogo.mode}-${dialogo.paciente?._id ?? 'novo'}`}
           mode={dialogo.mode}
           paciente={dialogo.paciente}
+          salvando={salvando}
+          errosServidor={errosServidor}
           onClose={() => setDialogo(null)}
           onCancel={() =>
             dialogo.mode === 'edit'
-              ? setDialogo({ mode: 'view', paciente: dialogo.paciente })
+              ? abrirDialogo({ mode: 'view', paciente: dialogo.paciente })
               : setDialogo(null)
           }
-          onEdit={() => setDialogo({ mode: 'edit', paciente: dialogo.paciente })}
+          onEdit={() => abrirDialogo({ mode: 'edit', paciente: dialogo.paciente })}
           onDelete={() => setParaExcluir(dialogo.paciente)}
           onSave={salvar}
         />
