@@ -171,7 +171,7 @@ export async function excluirPaciente(req, res) {
     if (!paciente) {
       return res.status(404).json({ mensagem: "Paciente não encontrado." });
     }
-    return res.status(200).json({ mensagem: "Paciente excluído com sucesso.", paciente });
+    return res.status(204).json({ mensagem: "Paciente excluído com sucesso." });
   } catch (erro) {
     return res.status(500).json({ mensagem: "Erro ao excluir paciente.", erro: erro.message });
   }
