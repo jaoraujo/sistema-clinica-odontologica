@@ -36,11 +36,7 @@ function Consultas() {
 
     const consultasPorPagina = 5;
 
-    // Temporário: pacientes fictícios até a integração com a API de pacientes
-    const pacientes = [
-        { _id: "paciente-teste-1", nome: "Maria Silva" },
-        { _id: "paciente-teste-2", nome: "João Santos" }
-    ];
+    const pacientes = [];
 
     // Carrega as consultas do backend
     const carregarConsultas = useCallback(async () => {
