@@ -14,7 +14,7 @@ function inicializarCampos(consulta) {
   }
   const [data = '', horario = ''] = (consulta.dataHora || '').split('T')
   return {
-    id: consulta.id,
+    id: consulta._id || consulta.id,
     pacienteId: consulta.pacienteId,
     data,
     horario: horario.slice(0, 5),
@@ -35,7 +35,7 @@ function validar(campos, consultas) {
       erros.data = 'A consulta agendada deve ser em uma data futura.'
     } else if (campos.status !== 'cancelada') {
       const conflito = consultas.some((item) => {
-        if (item.id === campos.id || item.status === 'cancelada') return false
+        if ((item._id || item.id) === campos.id || item.status === 'cancelada') return false
         const diffMinutos = Math.abs(dataHora - new Date(item.dataHora)) / (1000 * 60)
         return diffMinutos < 30
       })
@@ -164,7 +164,7 @@ export default function FormConsulta({
         <footer className="lume-dialog-footer">
           {somenteLeitura ? (
             <>
-              <button type="button" className="lume-btn lume-btn--danger" onClick={onDelete}>Excluir</button>
+              <button type="button" className="lume-btn lume-btn--danger" onClick={onDelete}>Cancelar consulta</button>
               <button type="button" className="lume-btn lume-btn--primary" onClick={onEdit}>Editar</button>
             </>
           ) : (
