@@ -1,9 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import BarraFiltros from '../../components/common/BarraFiltros'
 import Confirmacao from '../../components/common/Confirmacao'
 import Paginacao from '../../components/common/Paginacao'
 import Toast from '../../components/common/Toast'
-import { useDemo } from '../../contexts/DemoSession'
+import { useAuth } from '../../contexts/AuthSession'
+import {
+  listarUsuarios,
+  criarUsuario,
+  atualizarUsuario,
+  excluirUsuario,
+} from '../../services/usuariosService'
 import { normalizar } from '../../utils/formatters'
 import '../../styles/crud.css'
 import FormUsuario from './FormUsuario'
@@ -15,8 +21,9 @@ const ORDENACOES = {
 }
 
 export default function Usuarios() {
-  const { users, addUser, updateUser, removeUser } = useDemo()
+  const { token } = useAuth()
 
+  const [users, setUsers] = useState([])
   const [busca, setBusca] = useState('')
   const [perfil, setPerfil] = useState('Todos')
   const [ordem, setOrdem] = useState('nome-asc')
@@ -26,8 +33,28 @@ export default function Usuarios() {
   const [paraExcluir, setParaExcluir] = useState(null)
   const [aviso, setAviso] = useState(null)
 
+  async function carregarUsuarios() {
+    try {
+      const resultado = await listarUsuarios(token, { limite: 100 })
+
+      setUsers(
+        resultado.usuarios.map((usuario) => ({
+          ...usuario,
+          id: usuario.id || usuario._id,
+        }))
+      )
+    } catch (erro) {
+      setAviso(erro.message)
+    }
+  }
+
+  useEffect(() => {
+    if (token) carregarUsuarios()
+  }, [token])
+
   const filtrados = useMemo(() => {
     const termo = normalizar(busca.trim())
+
     return users
       .filter((u) => !termo || normalizar(`${u.nome} ${u.email}`).includes(termo))
       .filter((u) => perfil === 'Todos' || u.perfil === perfil)
@@ -51,22 +78,34 @@ export default function Usuarios() {
     setPagina(1)
   }
 
-  function salvar(dados) {
-    if (dialogo.mode === 'create') {
-      addUser(dados)
-      setAviso('Usuário cadastrado com sucesso.')
-    } else {
-      updateUser(dados)
-      setAviso('Alterações salvas com sucesso.')
+  async function salvar(dados) {
+    try {
+      if (dialogo.mode === 'create') {
+        await criarUsuario(token, dados)
+        setAviso('Usuário cadastrado com sucesso.')
+      } else {
+        await atualizarUsuario(token, dialogo.usuario.id, dados)
+        setAviso('Alterações salvas com sucesso.')
+      }
+
+      setDialogo(null)
+      await carregarUsuarios()
+    } catch (erro) {
+      setAviso(erro.message)
     }
-    setDialogo(null)
   }
 
-  function excluir() {
-    removeUser(paraExcluir.id)
-    setAviso('Usuário excluído com sucesso.')
-    setParaExcluir(null)
-    setDialogo(null)
+  async function excluir() {
+    try {
+      await excluirUsuario(token, paraExcluir.id)
+      setAviso('Usuário excluído com sucesso.')
+      setParaExcluir(null)
+      setDialogo(null)
+      await carregarUsuarios()
+    } catch (erro) {
+      setAviso(erro.message)
+      setParaExcluir(null)
+    }
   }
 
   return (

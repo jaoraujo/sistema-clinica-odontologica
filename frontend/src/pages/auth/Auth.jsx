@@ -1,26 +1,27 @@
 
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useDemo } from '../../contexts/DemoSession'
+import { useAuth } from '../../contexts/AuthSession'
+import { cadastrarConta } from '../../services/authService'
 import logo from '../../assets/lume-logo.svg'
 import './auth.css'
 
 export default function Auth({ mode = 'login' }) {
   const register = mode === 'register'
   const navigate = useNavigate()
-  const { login, addUser } = useDemo()
+  const { login } = useAuth()
 
   const [form, setForm] = useState({
     nome: '',
     email: '',
     senha: '',
     confirmar: '',
-    perfil: 'Recepcionista',
   })
 
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [loading, setLoading] = useState(false)
 
   function change(event) {
     setForm(old => ({
@@ -31,8 +32,10 @@ export default function Auth({ mode = 'login' }) {
     setError('')
   }
 
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault()
+    setError('')
+    setSuccess('')
 
     if (!form.email.trim() || !form.senha) {
       setError('Preencha o e-mail e a senha.')
@@ -59,26 +62,28 @@ export default function Auth({ mode = 'login' }) {
         setError('As senhas não coincidem.')
         return
       }
+    }
 
-      const added = addUser({
-        nome: form.nome.trim(),
-        email: form.email.trim(),
-        perfil: form.perfil,
-      })
+    setLoading(true)
 
-      if (!added) {
-        setError('Este e-mail já foi cadastrado na demonstração.')
-        return
+    try {
+      if (register) {
+        await cadastrarConta({
+          nome: form.nome.trim(),
+          email: form.email.trim(),
+          senha: form.senha,
+        })
+
+        setSuccess('Usuário cadastrado com sucesso! Redirecionando para o login…')
+        setTimeout(() => navigate('/login'), 900)
+      } else {
+        await login(form.email.trim(), form.senha)
+        navigate('/dashboard')
       }
-
-      setSuccess(
-        'Usuário de demonstração cadastrado! Redirecionando para o login…'
-      )
-
-      setTimeout(() => navigate('/login'), 900)
-    } else {
-      login(form.email)
-      navigate('/dashboard')
+    } catch (erro) {
+      setError(erro.message || 'Não foi possível concluir a operação.')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -110,7 +115,7 @@ export default function Auth({ mode = 'login' }) {
           </div>
 
           <span className="auth-overline">
-            ÁREA DE ACESSO · DEMONSTRAÇÃO
+            ÁREA DE ACESSO
           </span>
 
           <h1>
@@ -119,13 +124,9 @@ export default function Auth({ mode = 'login' }) {
 
           <p className="auth-intro">
             {register
-              ? 'Preencha os dados para cadastrar um usuário de demonstração.'
+              ? 'Preencha os dados para cadastrar seu usuário.'
               : 'Entre para acessar o painel da Lume Odontologia.'}
           </p>
-
-          <div className="auth-demo-note">
-            Modo demonstração: nenhuma senha é verificada ou enviada a um servidor.
-          </div>
 
           <form onSubmit={submit} noValidate>
             {register && (
@@ -167,18 +168,14 @@ export default function Auth({ mode = 'login' }) {
                   value={form.senha}
                   onChange={change}
                   placeholder="Digite sua senha"
-                  autoComplete={
-                    register ? 'new-password' : 'current-password'
-                  }
+                  autoComplete={register ? 'new-password' : 'current-password'}
                   required
                 />
 
                 <button
                   type="button"
                   onClick={() => setShowPassword(v => !v)}
-                  aria-label={
-                    showPassword ? 'Ocultar senha' : 'Mostrar senha'
-                  }
+                  aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                 >
                   {showPassword ? 'Ocultar' : 'Mostrar'}
                 </button>
@@ -186,35 +183,19 @@ export default function Auth({ mode = 'login' }) {
             </label>
 
             {register && (
-              <>
-                <label>
-                  Confirmar senha
+              <label>
+                Confirmar senha
 
-                  <input
-                    name="confirmar"
-                    type="password"
-                    value={form.confirmar}
-                    onChange={change}
-                    placeholder="Repita sua senha"
-                    autoComplete="new-password"
-                    required
-                  />
-                </label>
-
-                <label>
-                  Perfil
-
-                  <select
-                    name="perfil"
-                    value={form.perfil}
-                    onChange={change}
-                  >
-                    <option>Recepcionista</option>
-                    <option>Dentista</option>
-                    <option>Administrador</option>
-                  </select>
-                </label>
-              </>
+                <input
+                  name="confirmar"
+                  type="password"
+                  value={form.confirmar}
+                  onChange={change}
+                  placeholder="Repita sua senha"
+                  autoComplete="new-password"
+                  required
+                />
+              </label>
             )}
 
             {error && (
@@ -229,12 +210,14 @@ export default function Auth({ mode = 'login' }) {
               </p>
             )}
 
-            <button className="auth-submit" type="submit">
-              {register
-                ? 'Cadastrar usuário'
-                : 'Entrar na demonstração'}
+            <button className="auth-submit" type="submit" disabled={loading}>
+              {loading
+                ? 'Aguarde...'
+                : register
+                  ? 'Cadastrar usuário'
+                  : 'Entrar'}
 
-              <span aria-hidden="true">→</span>
+              {!loading && <span aria-hidden="true">→</span>}
             </button>
           </form>
 
@@ -249,7 +232,7 @@ export default function Auth({ mode = 'login' }) {
           </p>
 
           <p className="auth-foot">
-            © Lume Odontologia · Interface demonstrativa
+            © Lume Odontologia
           </p>
         </div>
       </div>

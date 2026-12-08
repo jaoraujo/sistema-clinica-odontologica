@@ -1,3 +1,4 @@
+
 import express from "express";
 
 import {
@@ -8,6 +9,13 @@ import {
 } from "../controllers/consultaController.js";
 
 const router = express.Router();
+
+/**
+ * @swagger
+ * tags:
+ *   name: Consultas
+ *   description: Gerenciamento de consultas odontológicas
+ */
 
 /**
  * @swagger
@@ -58,12 +66,15 @@ router.get("/", listarConsultas);
  *               pacienteId:
  *                 type: string
  *                 description: ID retornado no cadastro do paciente
+ *                 example: "674abc123456789012345678"
  *               dataHora:
  *                 type: string
  *                 format: date-time
  *                 description: Informe uma data e hora futuras com fuso horário
+ *                 example: "2027-01-15T14:00:00.000Z"
  *               observacao:
  *                 type: string
+ *                 example: Avaliação odontológica
  *     responses:
  *       '201':
  *         description: Consulta cadastrada com o nome do paciente preenchido pelo backend

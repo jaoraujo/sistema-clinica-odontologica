@@ -1,3 +1,4 @@
+
 import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/layout/Layout'
 import Auth from './pages/auth/Auth'
@@ -5,10 +6,10 @@ import Dashboard from './pages/dashboard/Dashboard'
 import Usuarios from './pages/usuarios/Usuarios'
 import Pacientes from './pages/pacientes/Pacientes'
 import Consultas from './pages/consultas/Consultas'
-import { DemoProvider, useDemo } from './contexts/DemoSession'
+import { AuthProvider, useAuth } from './contexts/AuthSession'
 
-function DemoRoutes() {
-  const { user, logout } = useDemo()
+function AppRoutes() {
+  const { user, logout } = useAuth()
   const isAdmin = user?.perfil === 'Administrador'
 
   return (
@@ -26,7 +27,7 @@ function DemoRoutes() {
       <Route
         element={
           user
-            ? <Layout demo user={user} onLogout={logout} isAdmin={isAdmin} />
+            ? <Layout user={user} onLogout={logout} isAdmin={isAdmin} />
             : <Navigate to="/login" replace />
         }
       >
@@ -54,8 +55,8 @@ function DemoRoutes() {
 
 export default function App() {
   return (
-    <DemoProvider>
-      <DemoRoutes />
-    </DemoProvider>
+    <AuthProvider>
+      <AppRoutes />
+    </AuthProvider>
   )
 }

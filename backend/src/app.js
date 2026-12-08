@@ -1,10 +1,11 @@
-
 import cors from "cors";
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./docs/swagger.js";
 import express from "express";
 import pacienteRoutes from "./routes/pacienteRoutes.js";
 import consultaRoutes from "./routes/consultaRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
+import usuarioRoutes from "./routes/usuarioRoutes.js";
 
 const app = express();
 
@@ -19,6 +20,10 @@ app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use("/pacientes", pacienteRoutes);
 
 app.use("/api/consultas", consultaRoutes);
+
+app.use("/api/auth", authRoutes);
+
+app.use("/api/usuarios", usuarioRoutes);
 
 app.use((err, req, res, next) => {
     if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
