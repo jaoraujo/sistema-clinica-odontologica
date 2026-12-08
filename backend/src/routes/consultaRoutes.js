@@ -53,13 +53,11 @@ router.get("/", listarConsultas);
  *         application/json:
  *           schema:
  *             type: object
- *             required: [pacienteId, pacienteNome, dataHora]
+ *             required: [pacienteId, dataHora]
  *             properties:
  *               pacienteId:
  *                 type: string
  *                 description: ID retornado no cadastro do paciente
- *               pacienteNome:
- *                 type: string
  *               dataHora:
  *                 type: string
  *                 format: date-time
@@ -68,9 +66,11 @@ router.get("/", listarConsultas);
  *                 type: string
  *     responses:
  *       '201':
- *         description: Consulta cadastrada com status agendada
+ *         description: Consulta cadastrada com o nome do paciente preenchido pelo backend
  *       '400':
- *         description: Campos obrigatórios ausentes, data inválida ou horário fora do futuro
+ *         description: ID do paciente inválido, data ausente ou inválida, ou horário que já passou
+ *       '404':
+ *         description: Paciente não encontrado
  *       '409':
  *         description: Outra consulta não cancelada está a menos de 30 minutos do horário solicitado
  *       '500':
