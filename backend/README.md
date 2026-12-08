@@ -6,7 +6,7 @@ Backend do Sistema Clínica Odontológica, desenvolvido como atividade acadêmic
 
 O sistema tem como objetivo gerenciar pacientes, consultas e usuários de uma clínica odontológica, oferecendo uma API REST para comunicação com o frontend.
 
-O backend será responsável pelo processamento das requisições, regras de negócio, validação dos dados, autenticação, autorização e armazenamento das informações.
+O backend é responsável pelo processamento das requisições, regras de negócio, validação dos dados, autenticação, autorização e armazenamento das informações.
 
 ## 2. Tecnologias utilizadas
 
@@ -15,6 +15,8 @@ O backend será responsável pelo processamento das requisições, regras de neg
 - MongoDB Atlas — banco de dados em nuvem.
 - Mongoose — biblioteca para integração com MongoDB.
 - dotenv — gerenciamento de variáveis de ambiente.
+- bcryptjs — criptografia de senhas.
+- jsonwebtoken — autenticação utilizando JWT.
 - Swagger/OpenAPI — documentação da API.
 - Git e GitHub — versionamento e colaboração.
 
@@ -91,7 +93,7 @@ A documentação Swagger poderá ser acessada por:
 
 `http://localhost:3000/docs`
 
-**Observação:** o backend está em desenvolvimento. Nem todas as rotas e funcionalidades estão disponíveis.
+A documentação permite visualizar e testar os endpoints da API, incluindo autenticação, usuários, pacientes e consultas.
 
 ## 7. Estrutura do backend
 
@@ -163,4 +165,10 @@ As funcionalidades devem seguir a estrutura de pastas existente, mantendo o cód
 
 **Backend — Em desenvolvimento.**
 
-A estrutura inicial do backend, o servidor Express, a conexão com o MongoDB Atlas e a documentação Swagger estão sendo configurados. As funcionalidades de autenticação, gerenciamento de usuários, pacientes e consultas serão desenvolvidas e integradas ao frontend React ao longo do projeto.
+A estrutura do backend, o servidor Express e a conexão com o MongoDB Atlas estão implementados.
+
+As funcionalidades de autenticação, cadastro e gerenciamento de usuários, gerenciamento de pacientes e consultas estão desenvolvidas e integradas à API.
+
+A aplicação também possui autenticação JWT, controle de acesso por perfil, validações e documentação dos endpoints utilizando Swagger/OpenAPI.
+
+Os testes e ajustes finais continuam em andamento.
