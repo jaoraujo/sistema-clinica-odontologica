@@ -1,4 +1,3 @@
-
 import Consulta from "../models/Consulta.js";
 import Paciente from "../models/Paciente.js";
 
@@ -123,7 +122,7 @@ export const cadastrarConsulta = async (req, res) => {
 export const editarConsulta = async (req, res) => {
     try {
         const { id } = req.params;
-        const { pacienteId, pacienteNome, dataHora, status, observacao } = req.body;
+        const { pacienteId, dataHora, status, observacao } = req.body;
 
         const consultaExistente = await Consulta.findById(id);
 
@@ -178,8 +177,25 @@ export const editarConsulta = async (req, res) => {
             }
         }
 
-        consultaExistente.pacienteId = pacienteId ?? consultaExistente.pacienteId;
-        consultaExistente.pacienteNome = pacienteNome ?? consultaExistente.pacienteNome;
+        if (pacienteId !== undefined && pacienteId !== consultaExistente.pacienteId) {
+            if (typeof pacienteId !== "string" || !/^[a-f\d]{24}$/i.test(pacienteId)) {
+                return res.status(400).json({
+                    mensagem: "Informe um ID de paciente válido."
+                });
+            }
+
+            const paciente = await Paciente.findById(pacienteId);
+
+            if (!paciente) {
+                return res.status(404).json({
+                    mensagem: "Paciente não encontrado."
+                });
+            }
+
+            consultaExistente.pacienteId = paciente._id.toString();
+            consultaExistente.pacienteNome = paciente.nome;
+        }
+
         consultaExistente.dataHora = dataHora ?? consultaExistente.dataHora;
         consultaExistente.status = status ?? consultaExistente.status;
         consultaExistente.observacao = observacao ?? consultaExistente.observacao;

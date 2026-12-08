@@ -112,8 +112,7 @@ router.post("/", cadastrarConsulta);
  *             properties:
  *               pacienteId:
  *                 type: string
- *               pacienteNome:
- *                 type: string
+ *                 description: ID do novo paciente, caso queira trocar o vínculo
  *               dataHora:
  *                 type: string
  *                 format: date-time
@@ -127,9 +126,9 @@ router.post("/", cadastrarConsulta);
  *       '200':
  *         description: Consulta atualizada com sucesso
  *       '400':
- *         description: Consulta cancelada, data inválida ou horário fora do futuro
+ *         description: Consulta cancelada, ID do novo paciente inválido, data inválida ou horário que já passou
  *       '404':
- *         description: Consulta não encontrada
+ *         description: Consulta ou novo paciente não encontrado
  *       '409':
  *         description: Outra consulta não cancelada está a menos de 30 minutos do horário solicitado
  *       '500':
