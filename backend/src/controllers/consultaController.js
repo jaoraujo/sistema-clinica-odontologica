@@ -1,5 +1,6 @@
 
 import Consulta from "../models/Consulta.js";
+import Paciente from "../models/Paciente.js";
 
 // LISTAR CONSULTAS E APLICAR FILTROS
 export const listarConsultas = async (req, res) => {
@@ -40,11 +41,17 @@ export const listarConsultas = async (req, res) => {
 // CADASTRAR CONSULTA
 export const cadastrarConsulta = async (req, res) => {
     try {
-        const { pacienteId, pacienteNome, dataHora, observacao } = req.body;
+        const { pacienteId, dataHora, observacao } = req.body;
 
-        if (!pacienteId || !pacienteNome || !dataHora) {
+        if (typeof pacienteId !== "string" || !/^[a-f\d]{24}$/i.test(pacienteId)) {
             return res.status(400).json({
-                mensagem: "Paciente, nome e data/horário são obrigatórios."
+                mensagem: "Informe um ID de paciente válido."
+            });
+        }
+
+        if (!dataHora) {
+            return res.status(400).json({
+                mensagem: "Data e horário são obrigatórios."
             });
         }
 
@@ -59,6 +66,14 @@ export const cadastrarConsulta = async (req, res) => {
         if (dataInformada <= new Date()) {
             return res.status(400).json({
                 mensagem: "A consulta deve ser agendada para o futuro."
+            });
+        }
+
+        const paciente = await Paciente.findById(pacienteId);
+
+        if (!paciente) {
+            return res.status(404).json({
+                mensagem: "Paciente não encontrado."
             });
         }
 
@@ -87,7 +102,7 @@ export const cadastrarConsulta = async (req, res) => {
 
         const consulta = await Consulta.create({
             pacienteId,
-            pacienteNome,
+            pacienteNome: paciente.nome,
             dataHora: dataInformada,
             observacao
         });
