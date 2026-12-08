@@ -21,30 +21,30 @@ const router = express.Router();
  * @swagger
  * /api/consultas:
  *   get:
- *     summary: Lista as consultas cadastradas
  *     tags: [Consultas]
+ *     summary: Lista as consultas por ordem de data e hora
  *     parameters:
  *       - in: query
  *         name: status
  *         schema:
  *           type: string
- *           enum: [agendada, concluida, cancelada, todos]
- *         description: Filtra pelo status da consulta
+ *           enum: [todos, agendada, concluida, cancelada]
+ *         description: Use todos para listar sem filtro de status
  *       - in: query
  *         name: data
  *         schema:
  *           type: string
  *           format: date
- *         description: Filtra pela data da consulta
+ *         description: Filtra pelo dia no fuso horário do servidor
  *       - in: query
  *         name: pacienteId
  *         schema:
  *           type: string
- *         description: Filtra pelo ID do paciente
+ *         description: ID do paciente
  *     responses:
- *       200:
- *         description: Lista de consultas retornada com sucesso
- *       500:
+ *       '200':
+ *         description: Consultas listadas com sucesso
+ *       '500':
  *         description: Erro ao listar consultas
  */
 router.get("/", listarConsultas);
@@ -53,40 +53,38 @@ router.get("/", listarConsultas);
  * @swagger
  * /api/consultas:
  *   post:
- *     summary: Cadastra uma nova consulta
  *     tags: [Consultas]
+ *     summary: Agenda uma consulta
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
  *             type: object
- *             required:
- *               - pacienteId
- *               - pacienteNome
- *               - dataHora
+ *             required: [pacienteId, dataHora]
  *             properties:
  *               pacienteId:
  *                 type: string
+ *                 description: ID retornado no cadastro do paciente
  *                 example: "674abc123456789012345678"
- *               pacienteNome:
- *                 type: string
- *                 example: Maria Silva
  *               dataHora:
  *                 type: string
  *                 format: date-time
+ *                 description: Informe uma data e hora futuras com fuso horário
  *                 example: "2027-01-15T14:00:00.000Z"
  *               observacao:
  *                 type: string
  *                 example: Avaliação odontológica
  *     responses:
- *       201:
- *         description: Consulta cadastrada com sucesso
- *       400:
- *         description: Dados obrigatórios ausentes ou data inválida
- *       409:
- *         description: Já existe uma consulta próxima desse horário
- *       500:
+ *       '201':
+ *         description: Consulta cadastrada com o nome do paciente preenchido pelo backend
+ *       '400':
+ *         description: ID do paciente inválido, data ausente ou inválida, ou horário que já passou
+ *       '404':
+ *         description: Paciente não encontrado
+ *       '409':
+ *         description: Outra consulta não cancelada está a menos de 30 minutos do horário solicitado
+ *       '500':
  *         description: Erro ao cadastrar consulta
  */
 router.post("/", cadastrarConsulta);
@@ -95,14 +93,16 @@ router.post("/", cadastrarConsulta);
  * @swagger
  * /api/consultas/{id}:
  *   put:
- *     summary: Atualiza uma consulta
  *     tags: [Consultas]
+ *     summary: Edita uma consulta
+ *     description: Envie apenas os campos que deseja alterar
  *     parameters:
  *       - in: path
  *         name: id
  *         required: true
  *         schema:
  *           type: string
+ *         description: ID da consulta
  *     requestBody:
  *       required: true
  *       content:
@@ -117,21 +117,22 @@ router.post("/", cadastrarConsulta);
  *               dataHora:
  *                 type: string
  *                 format: date-time
+ *                 description: Informe uma data e hora futuras com fuso horário ao reagendar
  *               status:
  *                 type: string
  *                 enum: [agendada, concluida, cancelada]
  *               observacao:
  *                 type: string
  *     responses:
- *       200:
+ *       '200':
  *         description: Consulta atualizada com sucesso
- *       400:
- *         description: Data inválida ou consulta cancelada
- *       404:
+ *       '400':
+ *         description: Consulta cancelada, data inválida ou horário fora do futuro
+ *       '404':
  *         description: Consulta não encontrada
- *       409:
- *         description: Conflito de horário
- *       500:
+ *       '409':
+ *         description: Outra consulta não cancelada está a menos de 30 minutos do horário solicitado
+ *       '500':
  *         description: Erro ao editar consulta
  */
 router.put("/:id", editarConsulta);
@@ -140,22 +141,23 @@ router.put("/:id", editarConsulta);
  * @swagger
  * /api/consultas/{id}/cancelar:
  *   patch:
- *     summary: Cancela uma consulta
  *     tags: [Consultas]
+ *     summary: Cancela uma consulta
  *     parameters:
  *       - in: path
  *         name: id
  *         required: true
  *         schema:
  *           type: string
+ *         description: ID da consulta
  *     responses:
- *       200:
- *         description: Consulta cancelada com sucesso
- *       400:
- *         description: Consulta já cancelada
- *       404:
+ *       '200':
+ *         description: Consulta atualizada para o status cancelada
+ *       '400':
+ *         description: A consulta já está cancelada
+ *       '404':
  *         description: Consulta não encontrada
- *       500:
+ *       '500':
  *         description: Erro ao cancelar consulta
  */
 router.patch("/:id/cancelar", cancelarConsulta);
