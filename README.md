@@ -6,7 +6,7 @@ Projeto acadêmico desenvolvido para a disciplina de Serviços Web.
 
 O Sistema — Clínica Odontológica tem como objetivo desenvolver uma aplicação web para gerenciamento de pacientes, consultas e usuários de uma clínica odontológica.
 
-O sistema contará com autenticação, controle de acesso, cadastro de pacientes, agendamento de consultas e gerenciamento das informações da clínica.
+O sistema conta com autenticação, controle de acesso, cadastro de pacientes, agendamento de consultas e gerenciamento das informações da clínica.
 
 ## Tecnologias
 
@@ -57,6 +57,16 @@ O Backend é desenvolvido utilizando Node.js, Express e MongoDB, sendo responsá
 
 O Frontend é desenvolvido utilizando React, sendo responsável pelas interfaces, navegação, formulários, listagens e interação do usuário com o sistema.
 
+## API e documentação
+
+A API possui documentação feita com Swagger/OpenAPI, permitindo visualizar e testar os endpoints disponíveis.
+
+A documentação pode ser acessada em:
+
+`http://localhost:3000/docs`
+
+O sistema possui autenticação com JWT e controle de acesso baseado nos perfis de usuário: Administrador, Recepcionista e Dentista.
+
 ## Como executar
 
 As instruções de instalação, configuração das variáveis de ambiente e execução do backend estão disponíveis no [README do backend](backend/README.md).
@@ -78,4 +88,6 @@ Cada integrante deverá desenvolver suas funcionalidades na branch correspondent
 
 **Frontend e Backend — Em desenvolvimento.**
 
-O frontend está sendo desenvolvido com React, enquanto o backend utiliza Node.js, Express e MongoDB. As duas partes serão integradas para permitir o funcionamento completo do sistema.
+As funcionalidades de autenticação, gerenciamento de usuários, pacientes e consultas estão implementadas e integradas ao banco de dados. O Dashboard também utiliza dados reais da aplicação.
+
+A documentação da API está disponível pelo Swagger, e os testes e ajustes finais continuam em andamento.
