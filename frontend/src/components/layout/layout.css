@@ -32,7 +32,9 @@
   background: #fff;
 }
 
-.lume-skip:focus { transform: translateY(0); }
+.lume-skip:focus {
+  transform: translateY(0);
+}
 
 .lume-header {
   grid-area: 1 / 2;
@@ -45,9 +47,28 @@
   border-bottom: 1px solid var(--lume-line);
 }
 
-.lume-header-name { margin: 0; font-size: 1.25rem; line-height: 1.3; font-weight: 700; }
-.lume-header-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; min-width: 0; }
-.lume-user { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+.lume-header-name {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.lume-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.lume-user {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1rem;
+}
+
 .lume-badge {
   border-radius: 999px;
   padding: 5px 9px;
@@ -70,11 +91,24 @@
   cursor: pointer;
 }
 
-.lume-menu-button { display: none; min-width: 40px; padding: 0; }
-.lume-logout { padding: 0 12px; }
+.lume-menu-button {
+  display: none;
+  min-width: 40px;
+  padding: 0;
+}
+
+.lume-logout {
+  padding: 0 12px;
+}
 
 .lume-sidebar {
   grid-area: 1 / 1 / -1 / 2;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 236px;
+  height: 100vh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   padding: 24px 16px 18px;
@@ -82,10 +116,27 @@
   background: var(--lume-navy);
 }
 
-.lume-sidebar :focus-visible { outline-color: #bfd4ee; }
-.lume-brand { display: block; width: fit-content; margin: 0 0 28px 6px; }
-.lume-brand img { display: block; max-width: 100%; height: auto; }
-.lume-nav { display: grid; gap: 5px; }
+.lume-sidebar :focus-visible {
+  outline-color: #bfd4ee;
+}
+
+.lume-brand {
+  display: block;
+  width: fit-content;
+  margin: 0 0 28px 6px;
+}
+
+.lume-brand img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.lume-nav {
+  display: grid;
+  gap: 5px;
+}
+
 .lume-nav-label {
   margin: 0 0 5px;
   padding: 0 12px;
@@ -108,11 +159,22 @@
   text-decoration: none;
 }
 
-.lume-nav-link:hover { background: #28476e; }
-.lume-nav-link.active { background: #315781; font-weight: 700; box-shadow: inset 3px 0 #bfd4ee; }
-.lume-content { grid-area: 2 / 2; padding: clamp(20px, 4vw, 36px); }
+.lume-nav-link:hover {
+  background: #28476e;
+}
 
-.lume-content > section {
+.lume-nav-link.active {
+  background: #315781;
+  font-weight: 700;
+  box-shadow: inset 3px 0 #bfd4ee;
+}
+
+.lume-content {
+  grid-area: 2 / 2;
+  padding: clamp(20px, 4vw, 36px);
+}
+
+.lume-content>section {
   max-width: 1120px;
   margin-inline: auto;
   font-size: 1.125rem;
@@ -136,18 +198,61 @@
 }
 
 @media (max-width: 720px) {
-  .lume-layout { grid-template: auto auto 1fr auto / minmax(0, 1fr); }
-  .lume-header { grid-area: 1 / 1; min-height: 60px; }
-  .lume-header-name { flex: 1; min-width: 0; font-size: 1.125rem; overflow-wrap: anywhere; }
-  .lume-header-actions { max-width: 50%; }
-  .lume-menu-button { display: inline-flex; flex-shrink: 0; }
-  .lume-sidebar { display: none; grid-area: 2 / 1; padding: 14px 16px; }
-  .lume-sidebar.is-open { display: flex; }
-  .lume-brand { display: none; }
-  .lume-content { grid-area: 3 / 1; }
+  .lume-layout {
+    grid-template: auto auto 1fr auto / minmax(0, 1fr);
+  }
+
+  .lume-header {
+    grid-area: 1 / 1;
+    min-height: 60px;
+  }
+
+  .lume-header-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 1.125rem;
+    overflow-wrap: anywhere;
+  }
+
+  .lume-header-actions {
+    max-width: 50%;
+  }
+
+  .lume-menu-button {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .lume-sidebar {
+    display: none;
+    position: static;
+    width: auto;
+    height: auto;
+    grid-area: 2 / 1;
+    padding: 14px 16px;
+  }
+
+  .lume-sidebar.is-open {
+    display: flex;
+  }
+
+  .lume-brand {
+    display: none;
+  }
+
+  .lume-content {
+    grid-area: 3 / 1;
+  }
 }
 
 @media (max-width: 360px) {
-  .lume-header { gap: 8px; padding-inline: 12px; }
-  .lume-badge { padding-inline: 6px; font-size: 0.8125rem; }
+  .lume-header {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
+  .lume-badge {
+    padding-inline: 6px;
+    font-size: 0.8125rem;
+  }
 }

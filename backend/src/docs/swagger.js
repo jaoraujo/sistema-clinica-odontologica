@@ -1,3 +1,4 @@
+
 import swaggerJSDoc from "swagger-jsdoc";
 
 const options = {
@@ -13,7 +14,16 @@ const options = {
         url: "http://localhost:3000",
         description: "Servidor de desenvolvimento"
       }
-    ]
+    ],
+    components: {
+      securitySchemes: {
+        bearerAuth: {
+          type: "http",
+          scheme: "bearer",
+          bearerFormat: "JWT"
+        }
+      }
+    }
   },
   apis: ["./src/routes/*.js"]
 };

@@ -2,7 +2,13 @@ import { useState } from 'react'
 import Campo from '../../components/common/Campo'
 import Dialog from '../../components/common/Dialog'
 
-const VAZIO = { nome: '', email: '', perfil: 'Recepcionista', status: 'Ativo' }
+const VAZIO = {
+  nome: '',
+  email: '',
+  senha: '',
+  perfil: 'Recepcionista',
+  status: 'Ativo'
+}
 
 const TITULOS = {
   create: { titulo: 'Novo usuário', subtitulo: 'Preencha os dados para cadastrar um usuário.' },
@@ -10,7 +16,7 @@ const TITULOS = {
   edit: { titulo: 'Editar usuário', subtitulo: 'Atualize os dados e salve as alterações.' },
 }
 
-function validar(campos, usuarios) {
+function validar(campos, usuarios, mode) {
   const erros = {}
   if (!campos.nome.trim()) erros.nome = 'Informe o nome completo.'
   if (!campos.email.trim()) erros.email = 'Informe o e-mail.'
@@ -19,6 +25,13 @@ function validar(campos, usuarios) {
     const email = campos.email.trim().toLowerCase()
     const duplicado = usuarios.some((u) => u.id !== campos.id && u.email.toLowerCase() === email)
     if (duplicado) erros.email = 'Este e-mail já está cadastrado.'
+  }
+  if (mode === 'create') {
+    if (!campos.senha) {
+      erros.senha = 'Informe uma senha.'
+    } else if (campos.senha.length < 6) {
+      erros.senha = 'A senha deve ter pelo menos 6 caracteres.'
+    }
   }
   return erros
 }
@@ -36,7 +49,7 @@ export default function FormUsuario({ mode, usuario, usuarios, onClose, onCancel
 
   function handleSubmit(event) {
     event.preventDefault()
-    const novosErros = validar(campos, usuarios)
+    const novosErros = validar(campos, usuarios, mode)
     setErros(novosErros)
     if (Object.keys(novosErros).length === 0) {
       onSave({
@@ -81,6 +94,17 @@ export default function FormUsuario({ mode, usuario, usuarios, onClose, onCancel
               erro={erros.email}
               autoComplete="off"
             />
+            {mode === 'create' && (
+              <Campo
+                id="senha"
+                label="Senha"
+                type="password"
+                value={campos.senha}
+                onChange={handleChange}
+                erro={erros.senha}
+                autoComplete="new-password"
+              />
+            )}
             <Campo
               id="perfil"
               label="Perfil"

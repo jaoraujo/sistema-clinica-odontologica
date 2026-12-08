@@ -1,56 +1,10 @@
-
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from '../../components/layout/Icon'
-import { useDemo } from '../../contexts/DemoSession'
+import { useAuth } from '../../contexts/AuthSession'
+import { listarPacientes } from '../../services/pacientesService'
+import { listarConsultas } from '../../services/consultaService'
 import './dashboard.css'
-
-const stats = [
-  {
-    label: 'Pacientes cadastrados',
-    value: '08',
-    icon: 'patients',
-    note: 'Base ilustrativa',
-  },
-  {
-    label: 'Consultas agendadas',
-    value: '12',
-    icon: 'calendar',
-    note: 'Exemplo de indicador',
-  },
-  {
-    label: 'Atendimentos hoje',
-    value: '04',
-    icon: 'dashboard',
-    note: 'Dados de demonstração',
-  },
-  {
-    label: 'Consultas pendentes',
-    value: '03',
-    icon: 'calendar',
-    note: 'Dados de demonstração',
-  },
-]
-
-const appointments = [
-  {
-    time: '09:00',
-    name: 'Ana Beatriz Souza',
-    type: 'Avaliação inicial',
-    status: 'Confirmada',
-  },
-  {
-    time: '10:30',
-    name: 'Bruno Carvalho Lima',
-    type: 'Limpeza',
-    status: 'Agendada',
-  },
-  {
-    time: '14:00',
-    name: 'Camila Ferreira Alves',
-    type: 'Retorno',
-    status: 'Confirmada',
-  },
-]
 
 const quickLinks = [
   {
@@ -73,14 +27,116 @@ const quickLinks = [
   },
 ]
 
+function formatarHorario(data) {
+  return new Date(data).toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
+function ehHoje(data) {
+  const dataConsulta = new Date(data)
+  const hoje = new Date()
+
+  return (
+    dataConsulta.getDate() === hoje.getDate() &&
+    dataConsulta.getMonth() === hoje.getMonth() &&
+    dataConsulta.getFullYear() === hoje.getFullYear()
+  )
+}
+
 export default function Dashboard() {
-  const { user } = useDemo()
+  const { user } = useAuth()
+  const [totalPacientes, setTotalPacientes] = useState(0)
+  const [consultas, setConsultas] = useState([])
+  const [carregando, setCarregando] = useState(true)
+  const [erro, setErro] = useState(false)
+
+  useEffect(() => {
+    let ativo = true
+
+    async function carregarDados() {
+      setCarregando(true)
+      setErro(false)
+
+      try {
+        const [respostaPacientes, respostaConsultas] = await Promise.all([
+          listarPacientes({ pagina: 1, porPagina: 1 }),
+          listarConsultas(),
+        ])
+
+        if (!ativo) return
+
+        setTotalPacientes(respostaPacientes.paginacao?.totalItens || 0)
+        setConsultas(Array.isArray(respostaConsultas) ? respostaConsultas : [])
+      } catch {
+        if (!ativo) return
+        setErro(true)
+      } finally {
+        if (ativo) setCarregando(false)
+      }
+    }
+
+    carregarDados()
+
+    return () => {
+      ativo = false
+    }
+  }, [])
+
+  const consultasAtivas = consultas.filter(
+    consulta => consulta.status !== 'cancelada'
+  )
+
+  const consultasAgendadas = consultas.filter(
+    consulta => consulta.status === 'agendada'
+  )
+
+  const consultasPendentes = consultasAgendadas.filter(
+    consulta => new Date(consulta.dataHora) >= new Date()
+  )
+
+  const atendimentosHoje = consultasAtivas.filter(
+    consulta => ehHoje(consulta.dataHora)
+  )
+
+  const proximosAtendimentos = consultasAgendadas
+    .filter(consulta => new Date(consulta.dataHora) >= new Date())
+    .sort((a, b) => new Date(a.dataHora) - new Date(b.dataHora))
+    .slice(0, 3)
+
+  const stats = [
+    {
+      label: 'Pacientes cadastrados',
+      value: totalPacientes,
+      icon: 'patients',
+      note: 'Total de pacientes',
+    },
+    {
+      label: 'Consultas agendadas',
+      value: consultasAgendadas.length,
+      icon: 'calendar',
+      note: 'Consultas na agenda',
+    },
+    {
+      label: 'Atendimentos hoje',
+      value: atendimentosHoje.length,
+      icon: 'dashboard',
+      note: 'Agendamentos de hoje',
+    },
+    {
+      label: 'Consultas pendentes',
+      value: consultasPendentes.length,
+      icon: 'calendar',
+      note: 'Aguardando atendimento',
+    },
+  ]
 
   return (
     <section className="dash-page" aria-labelledby="page-title">
       <div className="dash-heading">
         <div>
-          <p className="lume-eyebrow">Visão geral · demonstração</p>
+          <p className="lume-eyebrow">Visão geral · clínica</p>
           <h1 id="page-title">Dashboard</h1>
           <p>
             Olá, {user?.nome?.split(' ')[0] || 'equipe'}!
@@ -109,7 +165,7 @@ export default function Dashboard() {
 
       <div className="dash-section-heading">
         <h2>Resumo da clínica</h2>
-        <span>Indicadores ilustrativos</span>
+        <span>{carregando ? 'Carregando dados...' : 'Dados atualizados'}</span>
       </div>
 
       <div className="dash-stats">
@@ -119,7 +175,9 @@ export default function Dashboard() {
               <Icon name={stat.icon} />
             </span>
 
-            <strong>{stat.value}</strong>
+            <strong>
+              {erro ? '—' : carregando ? '...' : String(stat.value).padStart(2, '0')}
+            </strong>
             <span className="dash-stat-label">{stat.label}</span>
             <small>{stat.note}</small>
           </article>
@@ -131,7 +189,7 @@ export default function Dashboard() {
           <div className="dash-panel-heading">
             <div>
               <h2>Próximos atendimentos</h2>
-              <p>Exemplo de agenda para visualização</p>
+              <p>Consultas agendadas na clínica</p>
             </div>
 
             <Link to="/consultas">Ver agenda →</Link>
@@ -149,23 +207,34 @@ export default function Dashboard() {
               </thead>
 
               <tbody>
-                {appointments.map(item => (
-                  <tr key={item.time}>
-                    <td className="dash-time">{item.time}</td>
-                    <td>{item.name}</td>
-                    <td>{item.type}</td>
-                    <td>
-                      <span
-                        className={
-                          'dash-status ' +
-                          (item.status === 'Confirmada' ? 'is-confirmed' : '')
-                        }
-                      >
-                        {item.status}
-                      </span>
-                    </td>
+                {carregando ? (
+                  <tr>
+                    <td colSpan={4}>Carregando atendimentos...</td>
                   </tr>
-                ))}
+                ) : erro ? (
+                  <tr>
+                    <td colSpan={4}>Não foi possível carregar os atendimentos.</td>
+                  </tr>
+                ) : proximosAtendimentos.length === 0 ? (
+                  <tr>
+                    <td colSpan={4}>Nenhum atendimento próximo.</td>
+                  </tr>
+                ) : (
+                  proximosAtendimentos.map(item => (
+                    <tr key={item._id}>
+                      <td className="dash-time">
+                        {formatarHorario(item.dataHora)}
+                      </td>
+                      <td>{item.pacienteNome}</td>
+                      <td>{item.observacao || 'Consulta odontológica'}</td>
+                      <td>
+                        <span className="dash-status is-confirmed">
+                          Agendada
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -197,8 +266,7 @@ export default function Dashboard() {
       </div>
 
       <p className="dash-disclaimer">
-        Os números e agendamentos exibidos neste painel são fictícios.
-        A integração com o backend será realizada posteriormente.
+        Os indicadores e atendimentos são carregados diretamente dos dados da clínica.
       </p>
     </section>
   )
