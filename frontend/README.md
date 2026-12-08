@@ -1,16 +1,16 @@
 # Frontend — Sistema de Clínica Odontológica
 
-## 📌 Sobre o Projeto
+## 1. Sobre o Projeto
 
 O Sistema de Clínica Odontológica é uma aplicação web desenvolvida para facilitar o gerenciamento de pacientes, consultas e usuários de uma clínica odontológica.
 
 O objetivo é reunir essas informações em um só lugar, facilitando o trabalho dos funcionários e diminuindo a necessidade de controles manuais.
 
-O sistema é voltado para recepcionistas, dentistas e administradores de clínicas odontológicas, que poderão consultar informações, organizar agendamentos e acompanhar as atividades da clínica.
+O sistema é voltado para recepcionistas, dentistas e administradores de clínicas odontológicas, que podem consultar informações, organizar agendamentos e acompanhar as atividades da clínica.
 
-Nesta fase do projeto, foi desenvolvido o frontend utilizando React, com dados simulados para demonstrar o funcionamento das interfaces.
+O frontend foi desenvolvido utilizando React e integrado ao backend por meio de uma API REST, permitindo trabalhar com dados armazenados no MongoDB.
 
-## 🛠️ Tecnologias Utilizadas
+## 2. Tecnologias Utilizadas
 
 - **React** — Desenvolvimento das interfaces e componentes.
 - **Vite** — Ambiente de desenvolvimento.
@@ -18,8 +18,9 @@ Nesta fase do projeto, foi desenvolvido o frontend utilizando React, com dados s
 - **CSS** — Estilização e responsividade.
 - **React Router** — Navegação entre as páginas.
 - **ESLint** — Análise estática do código.
+- **Fetch API** — Comunicação com o backend.
 
-## 👥 Integrantes e Responsabilidades
+## 3. Integrantes e Responsabilidades
 
 O frontend foi dividido entre quatro integrantes.
 
@@ -36,17 +37,17 @@ Responsável pela estrutura visual geral da aplicação, incluindo header, sideb
 
 ### Autenticação, Dashboard e Usuários — João
 
-Responsável pelas telas de login, cadastro, dashboard e gerenciamento de usuários, incluindo a autenticação simulada e o controle de acesso às páginas.
+Responsável pelas telas de login, cadastro, dashboard e gerenciamento de usuários, incluindo a integração com a API, autenticação JWT e controle de acesso às páginas conforme o perfil do usuário.
 
 ### Gerenciamento de Pacientes — Débora
 
-Responsável pelas interfaces de listagem, busca, filtros, cadastro, edição e exclusão de pacientes.
+Responsável pelas interfaces de listagem, busca, filtros, cadastro, edição e exclusão de pacientes, incluindo a integração com o backend.
 
 ### Gerenciamento de Consultas — Emmeline
 
-Responsável pelas interfaces de listagem, agendamento, edição e gerenciamento de consultas, incluindo os filtros de data e status.
+Responsável pelas interfaces de listagem, agendamento, edição e gerenciamento de consultas, incluindo os filtros de data e status e a integração com o backend.
 
-## 📋 Modelagem de Dados
+## 4. Modelagem de Dados
 
 O sistema trabalha com três entidades principais: Usuários, Pacientes e Consultas.
 
@@ -62,7 +63,7 @@ Representam as pessoas que utilizam o sistema.
 - Perfil de acesso
 - Status
 
-Os perfis previstos são administrador, recepcionista e dentista.
+Os perfis disponíveis são administrador, recepcionista e dentista.
 
 ### Pacientes
 
@@ -83,8 +84,7 @@ Representam os agendamentos realizados na clínica.
 **Atributos:**
 - Identificador
 - Paciente
-- Data
-- Horário
+- Data e horário
 - Motivo
 - Status da consulta
 
@@ -106,9 +106,9 @@ Os usuários são responsáveis por acessar e gerenciar as informações da clí
 - O e-mail dos usuários deve possuir um formato válido.
 - O gerenciamento de usuários é reservado aos administradores.
 - As consultas podem possuir status como agendada, concluída ou cancelada.
-- Antes de excluir registros, o sistema deve solicitar uma confirmação.
+- Antes de excluir registros, o sistema solicita uma confirmação.
 
-## 🧭 Rotas da Aplicação
+## 5. Rotas da Aplicação
 
 A navegação é realizada utilizando React Router, permitindo acessar as páginas sem recarregar o site.
 
@@ -126,17 +126,15 @@ Os formulários de cadastro e edição de pacientes e consultas são acessados p
 
 ### Controle de Acesso
 
-As páginas internas utilizam uma autenticação simulada nesta primeira fase.
+As páginas internas exigem autenticação.
 
 Quando o usuário não está logado, ele é redirecionado para `/login`.
 
-Após realizar o login, o usuário pode acessar o Dashboard e as demais páginas conforme seu perfil.
+Após realizar o login, o usuário recebe um token JWT, utilizado nas requisições à API.
 
-A página de gerenciamento de usuários é reservada aos administradores.
+O acesso às funcionalidades respeita o perfil do usuário. A página de gerenciamento de usuários é reservada aos administradores.
 
-A autenticação definitiva será realizada posteriormente, com a integração ao backend.
-
-## 🖥️ Telas e Protótipos
+## 6. Telas e Funcionalidades
 
 As principais interfaces foram desenvolvidas em React, seguindo um padrão visual para manter a navegação organizada e facilitar o uso do sistema.
 
@@ -144,13 +142,13 @@ As principais interfaces foram desenvolvidas em React, seguindo um padrão visua
 
 A tela de login permite informar e-mail e senha para acessar o sistema.
 
-A tela de cadastro possui os campos necessários para registrar usuários na demonstração.
-
-Os formulários apresentam validações para orientar o preenchimento das informações.
+A tela de cadastro permite registrar novos usuários, com validação dos campos e integração com a API.
 
 ### Dashboard
 
-O Dashboard apresenta um resumo das informações da clínica, incluindo indicadores de pacientes e consultas.
+O Dashboard apresenta um resumo das informações da clínica, incluindo indicadores de pacientes cadastrados, consultas agendadas, atendimentos do dia e consultas pendentes.
+
+Os dados são obtidos por meio da API, permitindo acompanhar as informações registradas no banco de dados.
 
 Também permite acessar as demais funcionalidades pelo menu de navegação.
 
@@ -158,68 +156,59 @@ Também permite acessar as demais funcionalidades pelo menu de navegação.
 
 A interface de pacientes permite visualizar os registros cadastrados, realizar buscas, utilizar filtros e acessar as opções de cadastro, edição e exclusão.
 
+As operações são realizadas por meio da API.
+
 ### Gerenciamento de Consultas
 
-A interface de consultas permite visualizar agendamentos, aplicar filtros e acessar as opções de criação e edição de consultas.
+A interface de consultas permite visualizar agendamentos, aplicar filtros e acessar as opções de criação, edição e cancelamento de consultas.
 
 ### Gerenciamento de Usuários
 
 A interface de usuários permite visualizar e administrar as contas do sistema, respeitando o perfil de acesso do usuário logado.
 
-### Protótipos Visuais
+É possível cadastrar, editar, pesquisar e excluir usuários.
 
-As próprias interfaces desenvolvidas em React representam os protótipos funcionais desta fase.
-
-As telas podem ser visualizadas executando o projeto localmente, conforme as instruções abaixo.
-
-As capturas de tela também poderão ser adicionadas ao repositório para facilitar a visualização das interfaces.
-
-## ⚠️ Validações e Estados da Interface
+## 7. Validações e Estados da Interface
 
 ### Validação dos Formulários
 
-Os formulários devem verificar se os campos obrigatórios foram preenchidos corretamente.
+Os formulários verificam o preenchimento dos campos obrigatórios e os formatos dos dados informados.
 
-Entre as validações previstas estão:
+Entre as validações estão:
 
 - Campos obrigatórios não preenchidos.
 - E-mail com formato inválido.
+- Senha com tamanho mínimo exigido.
 - Informações incorretas ou incompletas.
 - Tentativa de cadastrar informações duplicadas, quando aplicável.
 
-Quando houver algum problema, a interface deve apresentar uma mensagem próxima ao campo correspondente, orientando o usuário sobre a correção necessária.
+As mensagens de validação orientam o usuário sobre os ajustes necessários.
 
 ### Estado de Carregamento (Loading)
 
-Durante operações que dependam de processamento ou comunicação com a API, a interface deverá apresentar um indicador de carregamento.
+Durante operações que dependem de comunicação com a API, a interface pode apresentar indicadores de carregamento.
 
-Os botões envolvidos também deverão ser desabilitados temporariamente para evitar envios repetidos.
+Os botões envolvidos podem ser desabilitados temporariamente para evitar envios repetidos.
 
 ### Erros de Comunicação com a API
 
-Quando ocorrer uma falha de comunicação, a interface deverá informar o problema ao usuário e oferecer a possibilidade de tentar novamente.
+Quando ocorre uma falha de comunicação, a interface apresenta mensagens para informar o problema.
 
-Os comportamentos previstos incluem:
+Os comportamentos incluem:
 
-- **Erro 401:** redirecionamento para o Login.
-- **Erro 403:** mensagem de acesso negado.
-- **Erro de conexão:** mensagem informando a falha e opção de nova tentativa.
-
-Esses comportamentos serão utilizados na integração com a API nas próximas etapas.
+- **Erro 401:** indica falha de autenticação.
+- **Erro 403:** indica falta de permissão para acessar determinado recurso.
+- **Erro de conexão:** informa que não foi possível conectar ao servidor.
 
 ### Listas Vazias
 
-Quando não houver registros para exibir, o sistema deverá apresentar uma mensagem como "Nenhum registro encontrado".
+Quando não há registros para exibir, o sistema apresenta uma mensagem como "Nenhum registro encontrado".
 
 ### Exclusão de Registros
 
-Antes de excluir um paciente, consulta ou usuário, a interface deverá solicitar confirmação para evitar exclusões acidentais.
+Antes de excluir um paciente ou usuário, a interface solicita confirmação para evitar exclusões acidentais.
 
-### Dados Simulados
-
-Nesta fase, o frontend utiliza dados simulados para demonstrar as funcionalidades sem depender de uma conexão com o backend.
-
-## 📂 Estrutura do Projeto
+## 8. Estrutura do Projeto
 
 ```text
 frontend/
@@ -227,11 +216,19 @@ frontend/
 ├── src/
 │   ├── assets/
 │   ├── components/
+│   │   ├── common/
+│   │   └── layout/
 │   ├── contexts/
 │   ├── pages/
+│   │   ├── auth/
+│   │   ├── consultas/
+│   │   ├── dashboard/
+│   │   ├── pacientes/
+│   │   └── usuarios/
 │   ├── services/
+│   ├── styles/
+│   ├── utils/
 │   ├── App.jsx
-│   ├── App.css
 │   ├── index.css
 │   └── main.jsx
 ├── index.html
@@ -242,12 +239,15 @@ frontend/
 ### Organização das Pastas
 
 - **assets/** — Imagens, ícones e recursos visuais.
-- **components/** — Componentes reutilizáveis.
-- **contexts/** — Contextos e estados compartilhados.
-- **pages/** — Páginas da aplicação.
-- **services/** — Serviços destinados à comunicação com o backend.
+- **components/common/** — Componentes reutilizáveis, como campos, diálogos, filtros e paginação.
+- **components/layout/** — Componentes de estrutura visual, como header, sidebar e layout.
+- **contexts/** — Contextos e estados compartilhados da aplicação.
+- **pages/** — Páginas e funcionalidades do sistema.
+- **services/** — Serviços responsáveis pela comunicação com o backend.
+- **styles/** — Estilos compartilhados.
+- **utils/** — Funções auxiliares utilizadas na aplicação.
 
-## 🚀 Como Executar o Frontend
+## 9. Como Executar o Frontend
 
 ### Pré-requisitos
 
@@ -272,7 +272,9 @@ Após iniciar o servidor, acesse o endereço exibido no terminal, normalmente:
 
 **http://localhost:5173/**
 
-## 🌿 Organização do Desenvolvimento
+Para o funcionamento completo do sistema, o backend também precisa estar em execução e conectado ao MongoDB.
+
+## 10. Organização do Desenvolvimento
 
 O projeto utiliza Git e GitHub para versionamento.
 
@@ -280,12 +282,16 @@ Cada integrante desenvolve suas funcionalidades em uma branch específica.
 
 As alterações são integradas à branch `main` por meio de Pull Requests.
 
-## 📌 Estado Atual
+## 11. Estado Atual
 
 O frontend foi desenvolvido utilizando React, Vite e React Router.
 
-As interfaces principais de Login, Cadastro, Dashboard, Pacientes, Consultas e Usuários foram adicionadas ao projeto.
+As interfaces de Login, Cadastro, Dashboard, Pacientes, Consultas e Usuários estão implementadas.
 
-A aplicação utiliza dados simulados para demonstrar as funcionalidades e a navegação entre as páginas.
+A aplicação está integrada ao backend por meio de uma API REST, utilizando autenticação JWT e controle de acesso conforme o perfil do usuário.
 
-A integração com o backend e a comunicação real com a API ficam para as próximas etapas do desenvolvimento.
+As funcionalidades de gerenciamento de usuários, pacientes e consultas utilizam dados armazenados no MongoDB.
+
+O Dashboard também apresenta informações obtidas da API, permitindo acompanhar os dados reais da clínica.
+
+Os testes e ajustes finais continuam em andamento.
